@@ -1,0 +1,12 @@
+{
+  "name": "LokkalShop",
+  "description": "SaaS de gestion de commerce et site vitrine PWA pour commerçants sénégalais avec facturation normalisée.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "pwa",
+    "pdf_generation",
+    "inventory_management"
+  ]
+}

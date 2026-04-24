@@ -1,0 +1,30 @@
+{
+  "order": {
+    "invoiceNumber": "TEST-001",
+    "createdAt": "2024-04-24",
+    "customer": {
+      "name": "John Doe",
+      "phone": "770000000",
+      "address": "Dakar"
+    },
+    "items": [
+      {
+        "name": "Product 1",
+        "price": 1000,
+        "qty": 2
+      }
+    ],
+    "totalAmount": 2000
+  },
+  "shop": {
+    "name": "My Shop",
+    "contact": {
+      "phone": "771111111",
+      "address": "Plateau"
+    },
+    "legal": {
+      "ninea": "1234567",
+      "rccm": "SN DKR B 123"
+    }
+  }
+}

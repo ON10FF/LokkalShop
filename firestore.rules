@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entités ---
+
+    // USERS: Private profiles
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && incoming().role in ['merchant', 'super_admin']
+        && incoming().createdAt == request.time;
+      allow update: if isOwner(userId) 
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt;
+    }
+
+    // SHOPS: Publicly readable by slug, writable by owner
+    match /shops/{shopId} {
+      allow list: if true; // Search by slug or ownerId
+      allow get: if true;
+      allow create: if isSignedIn() 
+        && incoming().ownerId == request.auth.uid
+        && incoming().slug.size() <= 64
+        && incoming().name.size() <= 100;
+      allow update: if isOwner(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().slug == existing().slug;
+      allow delete: if isOwner(existing().ownerId);
+    }
+
+    // PRODUCTS: Publicly readable for the shop, writable by shop owner
+    match /products/{productId} {
+      allow list: if true;
+      allow get: if true;
+      allow create: if isSignedIn() 
+        && get(/databases/$(database)/documents/shops/$(incoming().shopId)).data.ownerId == request.auth.uid;
+      allow update: if isSignedIn()
+        && get(/databases/$(database)/documents/shops/$(existing().shopId)).data.ownerId == request.auth.uid;
+      allow delete: if isSignedIn()
+        && get(/databases/$(database)/documents/shops/$(existing().shopId)).data.ownerId == request.auth.uid;
+    }
+
+    // ORDERS: Writable by anyone (clients), readable by shop owner
+    match /orders/{orderId} {
+      allow create: if true 
+        && incoming().totalAmount > 0
+        && incoming().status == 'pending'
+        && incoming().items.size() > 0;
+      allow read, update: if isSignedIn() 
+        && (existing().ownerId == request.auth.uid || get(/databases/$(database)/documents/shops/$(existing().shopId)).data.ownerId == request.auth.uid);
+    }
+
+    // TRANSACTIONS: Writable/Readable by shop owner
+    match /transactions/{transactionId} {
+      allow create: if isSignedIn() && incoming().ownerId == request.auth.uid;
+      allow read, update, delete: if isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    // CREDITS: Writable/Readable by shop owner
+    match /credits/{creditId} {
+      allow create: if isSignedIn() && incoming().ownerId == request.auth.uid;
+      allow read, update, delete: if isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    // REPORTS: Writable/Readable by shop owner
+    match /reports/{reportId} {
+      allow create: if isSignedIn() && incoming().ownerId == request.auth.uid;
+      allow read, update, delete: if isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+  }
+}

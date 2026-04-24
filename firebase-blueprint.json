@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and role management",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["super_admin", "merchant"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Merchant shop details and settings",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "description": { "type": "string" },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "email": { "type": "string" },
+            "phone": { "type": "string" },
+            "address": { "type": "string" }
+          }
+        },
+        "legal": {
+          "type": "object",
+          "properties": {
+            "ninea": { "type": "string" },
+            "rccm": { "type": "string" }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "currency": { "type": "string" },
+            "wave_qr_url": { "type": "string" },
+            "om_qr_url": { "type": "string" },
+            "logo_url": { "type": "string" }
+          }
+        },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "totalSales": { "type": "number" },
+            "orderCount": { "type": "number" }
+          }
+        }
+      },
+      "required": ["ownerId", "name", "slug"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Product in a shop's inventory",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "price": { "type": "number" },
+        "stock": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "name", "price"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "customer": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "phone": { "type": "string" },
+            "address": { "type": "string" }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "name": { "type": "string" },
+              "qty": { "type": "number" },
+              "price": { "type": "number" },
+              "variant": { "type": "string" }
+            }
+          }
+        },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "preparing", "delivered", "cancelled"] },
+        "isPaid": { "type": "boolean" },
+        "paymentMethod": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "items", "totalAmount", "status", "createdAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial income or expense",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "amount": { "type": "number" },
+        "label": { "type": "string" },
+        "category": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Wave", "Orange Money", "Customer Credit", "Other"] },
+        "orderId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "receiptUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "type", "amount", "label", "date"]
+    },
+    "CustomerCredit": {
+      "title": "CustomerCredit",
+      "description": "Debt owed by a customer",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "isPaid": { "type": "boolean" },
+        "orderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "customerName", "amount", "isPaid", "createdAt"]
+    },
+    "MonthlyReport": {
+      "title": "MonthlyReport",
+      "description": "Monthly accounting summary",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string" },
+        "month": { "type": "string" },
+        "year": { "type": "number" },
+        "totalIncome": { "type": "number" },
+        "totalExpense": { "type": "number" },
+        "netResult": { "type": "number" },
+        "tvaToPay": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "month", "year", "totalIncome", "totalExpense", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/shops/{shopId}": {
+      "schema": "Shop",
+      "description": "Shop entries"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Product catalog"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Sales orders"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Financial transactions"
+    },
+    "/credits/{creditId}": {
+      "schema": "CustomerCredit",
+      "description": "Customer debts"
+    },
+    "/reports/{reportId}": {
+      "schema": "MonthlyReport",
+      "description": "Monthly financial reports"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "report": {
+    "month": "Avril",
+    "year": 2024,
+    "totalIncome": 500000,
+    "totalExpense": 200000,
+    "netResult": 300000,
+    "tvaToPay": 90000
+  },
+  "shop": {
+    "name": "My Shop",
+    "contact": {
+      "phone": "771111111",
+      "address": "Plateau"
+    },
+    "legal": {
+      "ninea": "1234567",
+      "rccm": "SN DKR B 123"
+    }
+  },
+  "transactions": [
+    {
+      "date": "2024-04-01",
+      "type": "income",
+      "label": "Vente 1",
+      "paymentMethod": "Wave",
+      "amount": 100000
+    },
+    {
+      "date": "2024-04-02",
+      "type": "expense",
+      "label": "Loyer",
+      "paymentMethod": "Cash",
+      "amount": 50000
+    }
+  ]
+}
